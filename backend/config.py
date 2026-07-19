@@ -40,14 +40,22 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         """Parse cors_origins as a JSON array, comma-separated list, or a
-        single bare origin — whichever was pasted into the env var."""
+        single bare origin — whichever was pasted into the env var.
+
+        Trailing slashes are stripped: browsers send the `Origin` header
+        without one (e.g. "https://app.vercel.app"), so a configured value
+        of "https://app.vercel.app/" would otherwise never match and CORS
+        would silently fail.
+        """
         raw = self.cors_origins.strip()
         if raw.startswith("["):
             try:
-                return json.loads(raw)
+                origins = json.loads(raw)
             except json.JSONDecodeError:
-                pass
-        return [origin.strip() for origin in raw.split(",") if origin.strip()]
+                origins = [o.strip() for o in raw.split(",") if o.strip()]
+        else:
+            origins = [o.strip() for o in raw.split(",") if o.strip()]
+        return [origin.rstrip("/") for origin in origins]
 
 
 @lru_cache
