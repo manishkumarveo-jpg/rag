@@ -9,7 +9,6 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from config import get_settings
 from routes import chat, documents, health, upload
-from services.embedding_service import get_embeddings
 
 logging.basicConfig(level=logging.INFO)
 
@@ -21,13 +20,11 @@ app = FastAPI(
     version="1.0.0",
 )
 
-
-@app.on_event("startup")
-def warm_up_embeddings() -> None:
-    """Load the embedding model at boot, not during a user's first upload —
-    Render won't route traffic until startup finishes, so this cost is
-    hidden from the user instead of stalling their first request."""
-    get_embeddings()
+# Embeddings load lazily on first use (see services/embedding_service.py),
+# not eagerly at startup: on RAM-constrained hosts (e.g. Render free tier),
+# blocking startup on loading torch + the model risks the health check
+# timing out or the process being OOM-killed before it can serve anything
+# at all, taking down every route instead of just the first upload.
 
 app.add_middleware(
     CORSMiddleware,
