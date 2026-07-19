@@ -1,4 +1,5 @@
 """Application configuration loaded from environment variables (.env)."""
+import json
 from functools import lru_cache
 from pathlib import Path
 
@@ -27,9 +28,26 @@ class Settings(BaseSettings):
     max_file_size_mb: int = 20
     allowed_extensions: tuple[str, ...] = (".pdf", ".docx", ".txt", ".md")
 
-    cors_origins: list[str] = ["http://localhost:3000"]
+    # Plain string (NOT list[str]) on purpose: pydantic-settings tries to
+    # json.loads() any env var mapped to a list-typed field, which crashes
+    # the whole app if someone pastes a bare URL into a dashboard instead of
+    # exact JSON syntax. Keeping this a str sidesteps that entirely; see
+    # cors_origin_list below for the parsed form the app actually uses.
+    cors_origins: str = "http://localhost:3000"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        """Parse cors_origins as a JSON array, comma-separated list, or a
+        single bare origin — whichever was pasted into the env var."""
+        raw = self.cors_origins.strip()
+        if raw.startswith("["):
+            try:
+                return json.loads(raw)
+            except json.JSONDecodeError:
+                pass
+        return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
 @lru_cache
