@@ -1,0 +1,34 @@
+"""FastAPI application entrypoint.
+
+Run with: uvicorn app:app --reload (from inside the backend/ directory).
+"""
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from config import get_settings
+from routes import chat, documents, health, upload
+
+logging.basicConfig(level=logging.INFO)
+
+settings = get_settings()
+
+app = FastAPI(
+    title="RAG Chatbot API",
+    description="Retrieval-Augmented Generation over locally uploaded documents.",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health.router)
+app.include_router(upload.router)
+app.include_router(chat.router)
+app.include_router(documents.router)

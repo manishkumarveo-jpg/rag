@@ -1,0 +1,25 @@
+# Python
+backend/.venv/
+**/__pycache__/
+*.pyc
+
+# Secrets / local env
+backend/.env
+frontend/.env.local
+
+# Local storage (keep the folders, not their contents)
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/vector_store/*
+!backend/vector_store/.gitkeep
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+
+# IDE-created venv at project root
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

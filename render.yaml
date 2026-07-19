@@ -1,0 +1,36 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# In the Render dashboard: New + -> Blueprint -> pick this repo.
+# GROQ_API_KEY has sync:false so Render prompts you for it rather than
+# storing it in this file.
+services:
+  - type: web
+    name: rag-chatbot-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GROQ_TEMPERATURE
+        value: "0"
+      # Free tier is 512MB RAM: bge-m3 won't fit, so pin the small model
+      # directly instead of letting the app try bge-m3 and fall back.
+      - key: EMBEDDING_MODEL
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: EMBEDDING_FALLBACK_MODEL
+        value: sentence-transformers/all-MiniLM-L6-v2
+      - key: TOP_K
+        value: "5"
+      - key: CHUNK_SIZE
+        value: "1000"
+      - key: CHUNK_OVERLAP
+        value: "200"
+      - key: MAX_FILE_SIZE_MB
+        value: "20"
+      # Update this after the frontend is deployed to Vercel.
+      - key: CORS_ORIGINS
+        value: '["https://your-frontend.vercel.app"]'

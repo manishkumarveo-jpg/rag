@@ -1,0 +1,14 @@
+[Unit]
+Description=RAG Chatbot FastAPI backend
+After=network.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__PROJECT_DIR__/backend
+ExecStart=__PROJECT_DIR__/backend/.venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

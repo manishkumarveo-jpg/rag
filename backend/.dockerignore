@@ -1,0 +1,8 @@
+.venv
+__pycache__
+*.pyc
+.env
+uploads/*
+vector_store/*
+!uploads/.gitkeep
+!vector_store/.gitkeep
