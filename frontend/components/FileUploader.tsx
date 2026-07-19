@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, type DragEvent } from "react";
 import { UploadCloud } from "lucide-react";
+import { Loading } from "@/components/Loading";
 import { cn } from "@/lib/utils";
 
 const ACCEPTED = [".pdf", ".docx", ".txt", ".md"];
@@ -85,10 +86,13 @@ export function FileUploader({ onUpload, uploading, progress }: FileUploaderProp
           }}
         />
       </div>
-      {uploading && (
+      {uploading && progress < 100 && (
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
           <div className="h-full bg-emerald-500 transition-all" style={{ width: `${progress}%` }} />
         </div>
+      )}
+      {uploading && progress >= 100 && (
+        <Loading label="Processing & indexing document(s)... this can take a bit longer on a cold backend." />
       )}
       {error && <p className="text-xs text-red-400">{error}</p>}
     </div>

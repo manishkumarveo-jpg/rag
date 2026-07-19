@@ -10,6 +10,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Pre-download the embedding model at build time so a cold container start
+# never has to fetch it from the internet before serving its first request.
+# Must match EMBEDDING_MODEL in render.yaml / .env.
+ARG EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+RUN python -c "from langchain_huggingface import HuggingFaceEmbeddings; HuggingFaceEmbeddings(model_name='${EMBEDDING_MODEL}')"
+
 COPY . .
 
 # Render assigns $PORT at runtime; bind to it rather than a fixed port.
